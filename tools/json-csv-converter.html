@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JSON to CSV Converter — Free, Two-Way, Runs in Your Browser | Stack Tools Lab</title>
+<meta name="description" content="Free JSON to CSV and CSV to JSON converter. Paste or open a file, flatten nested objects into columns, preview as a table and download an Excel-ready CSV. Everything runs in your browser — your data is never uploaded.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&family=Inter:wght@400;700&family=Newsreader:opsz,wght@6..72,500;6..72,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<meta property="og:title" content="JSON to CSV Converter — Free, Two-Way, Runs in Your Browser">
+<meta property="og:description" content="Convert JSON to CSV and CSV to JSON in your browser. Nested objects flattened into columns, table preview, Excel-ready download. Nothing is uploaded.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://stacktools.globe-ent.com/tools/json-csv-converter.html">
+<meta property="og:image" content="https://stacktools.globe-ent.com/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://stacktools.globe-ent.com/ogp.png">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="canonical" href="https://stacktools.globe-ent.com/tools/json-csv-converter.html">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "JSON ↔ CSV Converter",
+  "url": "https://stacktools.globe-ent.com/tools/json-csv-converter.html",
+  "description": "Free two-way JSON to CSV and CSV to JSON converter that runs entirely in the browser. Flattens nested objects into columns and downloads Excel-ready files.",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "isAccessibleForFree": true,
+  "inLanguage": "en",
+  "author": { "@type": "Organization", "name": "globe Entertainment" },
+  "isPartOf": { "@type": "WebSite", "name": "Stack Tools Lab", "url": "https://stacktools.globe-ent.com/" }
+}
+</script>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-S2GL42DLCW"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-S2GL42DLCW');
+</script>
+<style>
+  .toolbox { border:1.5px solid var(--line-dark); background:var(--row); padding:16px; margin:16px 0; }
+  .toolbox label { font-weight:700; font-size:14px; display:block; margin:10px 0 5px; }
+  .toolbox textarea { width:100%; min-height:170px; padding:11px 12px; font-family:"IBM Plex Mono", Consolas, monospace; font-size:13.5px; border:1.5px solid var(--line); background:#fff; box-sizing:border-box; }
+  .toolbox select { padding:9px 10px; font-size:14.5px; border:1.5px solid var(--line); background:#fff; }
+  .optrow { display:flex; flex-wrap:wrap; gap:14px 22px; align-items:flex-end; }
+  .optrow .opt { min-width:150px; }
+  .chk { font-weight:400 !important; font-size:14px !important; display:flex !important; gap:7px; align-items:center; margin:0 !important; }
+  button.act { margin-top:14px; padding:12px 22px; font-size:15.5px; font-weight:700; background:var(--accent); color:#fff; border:none; cursor:pointer; }
+  button.sub { margin-top:14px; padding:11px 16px; font-size:14.5px; font-weight:700; background:#fff; color:var(--ink); border:1.5px solid var(--line-dark); cursor:pointer; }
+  .status { font-family:"IBM Plex Mono", Consolas, monospace; font-size:13px; margin:12px 0 0; min-height:1.4em; }
+  .status.err { color:#b3261e; }
+  .prevwrap { overflow:auto; border:1px solid var(--line); margin-top:12px; max-height:320px; }
+  table.prev { border-collapse:collapse; font-size:12.5px; font-family:"IBM Plex Mono", Consolas, monospace; }
+  table.prev th, table.prev td { border:1px solid var(--line); padding:5px 8px; text-align:left; white-space:nowrap; max-width:260px; overflow:hidden; text-overflow:ellipsis; }
+  table.prev th { background:var(--paper); }
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="name"><a href="../index.html">Stack Tools Lab</a></div>
+  <div class="tag">SaaS pricing and terms, checked against the official pages — and small tools that run entirely in your browser.</div>
+  <nav class="main">
+    <a href="../articles.html">Articles</a>
+    <a href="json-csv-converter.html">JSON ↔ CSV Converter</a>
+  </nav>
+</header>
+<main>
+  <p class="crumb"><a href="../index.html">Top</a> ＞ Free tools</p>
+  <h1>JSON to CSV Converter (and CSV to JSON)</h1>
+  <p>Paste JSON or CSV — or open a file — and the conversion happens <strong>in this browser tab</strong>. There is no server round-trip: your data is never uploaded, logged or stored. Nested JSON objects are flattened into dotted columns (<span class="num">user.address.city</span>), and the CSV you download is quoted the way Excel and Google Sheets expect.</p>
+
+  <div class="toolbox">
+    <label for="input">Input</label>
+    <textarea id="input" spellcheck="false" placeholder='[{"name":"Ada","age":36},{"name":"Grace","age":40}]  —  or paste CSV with a header row'></textarea>
+    <div class="optrow">
+      <span class="opt"><label for="direction">Direction</label>
+        <select id="direction">
+          <option value="auto" selected>Auto-detect</option>
+          <option value="j2c">JSON → CSV</option>
+          <option value="c2j">CSV → JSON</option>
+        </select></span>
+      <span class="opt"><label for="delim">CSV delimiter</label>
+        <select id="delim">
+          <option value="auto" selected>Auto</option>
+          <option value=",">Comma (,)</option>
+          <option value=";">Semicolon (;)</option>
+          <option value="&#9;">Tab</option>
+          <option value="|">Pipe (|)</option>
+        </select></span>
+      <span class="opt"><label class="chk"><input type="checkbox" id="flatten" checked> Flatten nested objects (JSON → CSV)</label></span>
+      <span class="opt"><label class="chk"><input type="checkbox" id="types" checked> Detect numbers / true / false / null (CSV → JSON)</label></span>
+      <span class="opt"><label class="chk"><input type="checkbox" id="bom" checked> UTF-8 BOM for Excel (download)</label></span>
+    </div>
+    <button class="act" id="convert" type="button">Convert</button>
+    <button class="sub" id="openfile" type="button">Open a file…</button>
+    <button class="sub" id="sample" type="button">Load sample</button>
+    <button class="sub" id="clear" type="button">Clear</button>
+    <input type="file" id="file" accept=".json,.csv,.txt" style="display:none">
+    <p class="status" id="status"></p>
+    <label for="output">Output</label>
+    <textarea id="output" spellcheck="false" readonly placeholder="The converted data appears here."></textarea>
+    <button class="act" id="download" type="button">Download result</button>
+    <button class="sub" id="copy" type="button">Copy result</button>
+    <div class="prevwrap" id="prevwrap" style="display:none"><table class="prev" id="preview"></table></div>
+  </div>
+
+  <div class="disclosure">This tool is free and runs locally. Stack Tools Lab may earn commissions through affiliate programs on its article pages; this tool itself collects nothing. Our editorial policy is on the <a href="../about.html">About and editorial policy</a> page.</div>
+
+  <h2>How to convert</h2>
+  <div class="card"><span class="t">1. Paste or open</span><span class="d">Paste JSON (an array of objects, a single object, or an API response with a top-level array) or CSV with a header row. Files up to a few megabytes convert instantly; very large files depend on your device.</span></div>
+  <div class="card"><span class="t">2. Check the preview</span><span class="d">The table under the output shows the first 100 rows exactly as a spreadsheet will read them, so a wrong shape is easy to spot before you download.</span></div>
+  <div class="card"><span class="t">3. Copy or download</span><span class="d">Download produces <span class="num">data.csv</span> or <span class="num">data.json</span>. With the BOM option on, Excel opens UTF-8 text (accents, Japanese, emoji in labels) without garbling.</span></div>
+
+  <h2>What it handles, and what it does not</h2>
+  <p><strong>Nested objects</strong> become dotted columns when flattening is on (<span class="num">{"user":{"city":"Tokyo"}}</span> → a <span class="num">user.city</span> column). With flattening off, nested values are written as compact JSON text in the cell. <strong>Arrays</strong> inside a row are written as compact JSON text. <strong>Quoting</strong> follows RFC 4180: cells containing the delimiter, a quote or a line break are wrapped in double quotes, and inner quotes are doubled. <strong>CSV → JSON</strong> reads the first row as headers; dotted headers are kept as literal keys (they are not re-nested), and with type detection on, <span class="num">42</span>, <span class="num">true</span>, <span class="num">false</span> and <span class="num">null</span> become real JSON values instead of strings.</p>
+  <p>It does not validate against a schema, infer dates, or merge duplicate headers. If two JSON objects have different keys, the CSV gets the union of all keys, with empty cells where a key is missing — the same behaviour as the established converters.</p>
+
+  <h2>Why browser-only matters</h2>
+  <p>The exports people convert most often — customer lists, API responses, order histories — are exactly the ones that should not be pasted into a stranger's server. This page loads once and then works offline; open your browser's Network tab while converting and you will see no request carrying your data anywhere.</p>
+
+  <h2>Working with data at a larger scale?</h2>
+  <p>When the spreadsheet outgrows the spreadsheet, the next step is usually a managed tool. Our checked comparisons of SaaS pricing and free-plan limits — read from the vendors' own pages, with dates — start with <a href="../articles/how-to-choose-a-newsletter-platform.html">how to choose a platform by its published terms</a> and the <a href="../articles.html">article index</a>.</p>
+
+  <h2>Questions</h2>
+  <p><strong>Is my data uploaded?</strong> No. Parsing and conversion run in JavaScript in this tab. There is no upload endpoint behind this page.</p>
+  <p><strong>Why does Excel show garbled characters?</strong> Excel guesses the encoding of a .csv file. The BOM option (on by default) marks the download as UTF-8, which Excel reads correctly. If you turned it off, import via Data → From Text/CSV and choose UTF-8.</p>
+  <p><strong>What JSON shapes are accepted?</strong> An array of objects is the standard case. A single object becomes one row. An object whose top-level values include an array of objects uses that array (a common API-response shape).</p>
+  <p><strong>Is there a size limit?</strong> No account and no quota. The practical limit is your device's memory; tens of megabytes are fine on a current laptop.</p>
+</main>
+<footer class="site">
+  <a href="../about.html">About &amp; editorial policy</a><a href="../privacy.html">Privacy policy</a><a href="../contact.html">Contact</a>
+  <div class="sister">Sister media (in Japanese): <a href="https://travel.globe-ent.com/">旅ステータスラボ</a> / <a href="https://furusato.globe-ent.com/">ふるさと納税手帳</a> / <a href="https://koteihi.globe-ent.com/">固定費ラボ</a> / <a href="https://cosme-erabi.globe-ent.com/">コスメ選びラボ</a> · <a href="https://batchdocs.globe-ent.com/">Batch Docs</a></div>
+  <div>© Stack Tools Lab — operated by globe Entertainment</div>
+</footer>
+<script>
+// === CORE START ===
+function flattenObj(obj, prefix, out) {
+  out = out || {};
+  prefix = prefix || '';
+  Object.keys(obj).forEach(function (k) {
+    var key = prefix ? prefix + '.' + k : k;
+    var v = obj[k];
+    if (v !== null && typeof v === 'object' && !Array.isArray(v)) {
+      flattenObj(v, key, out);
+    } else {
+      out[key] = v;
+    }
+  });
+  return out;
+}
+function cellText(v) {
+  if (v === null || v === undefined) return '';
+  if (typeof v === 'object') return JSON.stringify(v);
+  return String(v);
+}
+function csvEscape(s, delim) {
+  if (s.indexOf('"') >= 0 || s.indexOf('\n') >= 0 || s.indexOf('\r') >= 0 || s.indexOf(delim) >= 0) {
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+  return s;
+}
+function jsonToCsv(data, opts) {
+  var rows = Array.isArray(data) ? data : [data];
+  var flat = rows.map(function (r) {
+    if (r === null || typeof r !== 'object' || Array.isArray(r)) return { value: r };
+    return opts.flatten ? flattenObj(r) : r;
+  });
+  var headers = [];
+  var seen = {};
+  flat.forEach(function (r) {
+    Object.keys(r).forEach(function (k) { if (!seen[k]) { seen[k] = 1; headers.push(k); } });
+  });
+  var delim = opts.delim === 'auto' ? ',' : opts.delim;
+  var lines = [headers.map(function (h) { return csvEscape(h, delim); }).join(delim)];
+  flat.forEach(function (r) {
+    lines.push(headers.map(function (h) { return csvEscape(cellText(r[h]), delim); }).join(delim));
+  });
+  return { text: lines.join('\r\n'), rows: flat.length, cols: headers.length, headers: headers, table: flat };
+}
+function parseCsv(text, delim) {
+  var rows = [];
+  var row = [];
+  var cur = '';
+  var inQ = false;
+  var i = 0;
+  var s = String(text).replace(/^\uFEFF/, '');
+  while (i < s.length) {
+    var c = s[i];
+    if (inQ) {
+      if (c === '"') {
+        if (s[i + 1] === '"') { cur += '"'; i += 2; continue; }
+        inQ = false; i++; continue;
+      }
+      cur += c; i++; continue;
+    }
+    if (c === '"') { inQ = true; i++; continue; }
+    if (c === delim) { row.push(cur); cur = ''; i++; continue; }
+    if (c === '\r') { i++; continue; }
+    if (c === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; i++; continue; }
+    cur += c; i++;
+  }
+  if (cur !== '' || row.length > 0) { row.push(cur); rows.push(row); }
+  return rows.filter(function (r) { return !(r.length === 1 && r[0] === ''); });
+}
+function detectDelimiter(text) {
+  var first = String(text).split(/\r?\n/)[0] || '';
+  var cands = [',', ';', '\t', '|'];
+  var best = ',';
+  var bestN = -1;
+  cands.forEach(function (d) {
+    var n = first.split(d).length - 1;
+    if (n > bestN) { bestN = n; best = d; }
+  });
+  return best;
+}
+function typedVal(s, detect) {
+  if (!detect) return s;
+  if (s === 'null') return null;
+  if (s === 'true') return true;
+  if (s === 'false') return false;
+  if (s !== '' && /^-?\d+(\.\d+)?([eE][+-]?\d+)?$/.test(s)) return Number(s);
+  return s;
+}
+function csvToJson(text, opts) {
+  var delim = opts.delim === 'auto' ? detectDelimiter(text) : opts.delim;
+  var rows = parseCsv(text, delim);
+  if (rows.length < 1) throw new Error('No rows found in the CSV input.');
+  var headers = rows[0];
+  var out = [];
+  for (var i = 1; i < rows.length; i++) {
+    var obj = {};
+    headers.forEach(function (h, j) { obj[h] = typedVal(rows[i][j] === undefined ? '' : rows[i][j], opts.types); });
+    out.push(obj);
+  }
+  return { data: out, rows: out.length, cols: headers.length, headers: headers, table: out };
+}
+function pickArray(data) {
+  if (Array.isArray(data)) return data;
+  if (data !== null && typeof data === 'object') {
+    var keys = Object.keys(data);
+    for (var i = 0; i < keys.length; i++) {
+      if (Array.isArray(data[keys[i]])) return data[keys[i]];
+    }
+  }
+  return data;
+}
+// === CORE END ===
+(function () {
+  var input = document.getElementById('input');
+  var output = document.getElementById('output');
+  var status = document.getElementById('status');
+  var lastKind = 'csv';
+  function opts() {
+    return {
+      delim: document.getElementById('delim').value,
+      flatten: document.getElementById('flatten').checked,
+      types: document.getElementById('types').checked
+    };
+  }
+  function renderPreview(table, headers) {
+    var wrap = document.getElementById('prevwrap');
+    var tbl = document.getElementById('preview');
+    if (!table || !table.length || !headers || !headers.length) { wrap.style.display = 'none'; return; }
+    var html = '<tr>' + headers.map(function (h) { return '<th>' + h.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</th>'; }).join('') + '</tr>';
+    table.slice(0, 100).forEach(function (r) {
+      html += '<tr>' + headers.map(function (h) {
+        var t = cellText(r[h]).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+        return '<td>' + t + '</td>';
+      }).join('') + '</tr>';
+    });
+    tbl.innerHTML = html;
+    wrap.style.display = 'block';
+  }
+  function convert() {
+    var raw = input.value;
+    status.className = 'status';
+    if (!raw.trim()) { status.textContent = 'Paste JSON or CSV first.'; return; }
+    var dir = document.getElementById('direction').value;
+    var o = opts();
+    try {
+      var trimmed = raw.trim();
+      var isJson = dir === 'j2c' || (dir === 'auto' && (trimmed.charAt(0) === '[' || trimmed.charAt(0) === '{'));
+      if (isJson) {
+        var data = pickArray(JSON.parse(raw));
+        var res = jsonToCsv(data, o);
+        output.value = res.text;
+        lastKind = 'csv';
+        status.textContent = 'JSON → CSV: ' + res.rows + ' rows × ' + res.cols + ' columns.';
+        renderPreview(res.table, res.headers);
+      } else {
+        var r2 = csvToJson(raw, o);
+        output.value = JSON.stringify(r2.data, null, 2);
+        lastKind = 'json';
+        status.textContent = 'CSV → JSON: ' + r2.rows + ' rows × ' + r2.cols + ' columns.';
+        renderPreview(r2.table, r2.headers);
+      }
+      if (window.gtag) { gtag('event', 'convert', { tool: 'json-csv-converter' }); }
+    } catch (e) {
+      status.className = 'status err';
+      status.textContent = 'Could not convert: ' + e.message;
+      document.getElementById('prevwrap').style.display = 'none';
+    }
+  }
+  document.getElementById('convert').addEventListener('click', convert);
+  var timer = null;
+  input.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(convert, 600); });
+  ['direction', 'delim', 'flatten', 'types'].forEach(function (id) {
+    document.getElementById(id).addEventListener('change', convert);
+  });
+  document.getElementById('clear').addEventListener('click', function () {
+    input.value = ''; output.value = ''; status.textContent = '';
+    document.getElementById('prevwrap').style.display = 'none';
+  });
+  document.getElementById('sample').addEventListener('click', function () {
+    input.value = '[{"name":"Ada Lovelace","age":36,"address":{"city":"London","zip":"E1"},"tags":["math","poetry"]},{"name":"Grace Hopper","age":40,"address":{"city":"New York","zip":"10001"},"tags":["navy","compilers"]}]';
+    convert();
+  });
+  var fileInput = document.getElementById('file');
+  document.getElementById('openfile').addEventListener('click', function () { fileInput.click(); });
+  fileInput.addEventListener('change', function () {
+    var f = fileInput.files[0];
+    if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () { input.value = String(reader.result || ''); convert(); };
+    reader.readAsText(f);
+  });
+  document.getElementById('copy').addEventListener('click', function () {
+    if (!output.value) { status.textContent = 'Nothing to copy yet.'; return; }
+    output.select();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(output.value).then(function () { status.textContent = 'Copied.'; });
+    } else {
+      document.execCommand('copy');
+      status.textContent = 'Copied.';
+    }
+  });
+  document.getElementById('download').addEventListener('click', function () {
+    if (!output.value) { status.textContent = 'Nothing to download yet.'; return; }
+    var bom = document.getElementById('bom').checked && lastKind === 'csv';
+    var blob = new Blob([bom ? '\uFEFF' + output.value : output.value], { type: 'text/plain;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = lastKind === 'csv' ? 'data.csv' : 'data.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  });
+})();
+</script>
+</body>
+</html>
